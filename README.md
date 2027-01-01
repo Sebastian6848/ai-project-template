@@ -1,7 +1,7 @@
 # ai-project-template
 
 > 开箱即用的通用 **AI Coding 规范与 Spec-Driven Development（SDD）** GitHub 模板仓库。
-> 告别每次新建项目都复制粘贴一堆规范文件、让 Agent 初始化、再手动删模板的繁琐流程——点击 **Use this template** 即可直接开工，兼容 Codex、Claude Code、Cursor、Gemini CLI 等主流编程智能体。
+> 告别每次新建项目都写一堆规范文件的繁琐流程——点击 **Use this template** 即可直接开工，兼容 Codex、Claude Code、Cursor、Gemini CLI 等主流编程智能体。
 
 ---
 
@@ -33,8 +33,9 @@
 | 文档 | 回答的核心问题 | 什么时候读 |
 | :--- | :--- | :--- |
 | [AGENTS.md](AGENTS.md) | 工作规则、常用命令与文档索引 | 每个会话入口 |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | 技术栈、模块边界、数据流与**架构不变量** | 跨模块改动或架构设计前 |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | 顶部 Mission（定位/取舍/Out of Scope）+ 阶段规划 | 规划、需求分歧或开新模块时 |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | 技术栈、模块边界、数据流与架构不变量 | 跨模块改动或架构设计前 |
+| [docs/MISSION.md](docs/MISSION.md) | 产品定位、原则取舍与 Out of Scope（中小项目可并入 `ROADMAP.md` 后删除） | 规划、需求分歧或开新模块时 |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | 阶段规划与 Backlog（中小项目可合并承载 Mission） | 规划阶段任务或更新进度时 |
 | [docs/GIT.md](docs/GIT.md) | Git 红线、分支、提交、PR 与并行 worktree 规范 | 涉及分支、提交、PR 或多 Agent 协作时 |
 | [docs/SPEC.md](docs/SPEC.md) | 任务分级标准、单文件模板与 SDD 三件套模板 | 写 Spec 或开启大改时 |
 | [docs/DESIGN.md](docs/DESIGN.md) | 前端视觉风格与 Design Tokens（纯后端/CLI 可删） | 涉及界面或组件开发时 |
@@ -43,7 +44,7 @@
 
 ### 3. 慢变量与快变量分离
 
-- **慢变量**（半年到一年很少大改）：`ARCHITECTURE.md` 中的顶层依赖方向与不变量、`docs/ROADMAP.md` 顶部的 Mission 定位与 `Out of Scope`。少写易过时的完整目录树和带行号的代码链接，保持高信噪比。
+- **慢变量**（半年到一年很少大改）：`ARCHITECTURE.md` 中的顶层依赖方向与不变量、`docs/MISSION.md` 中的产品定位与 `Out of Scope`（中小项目也可合并至 `docs/ROADMAP.md` 顶部）。少写易过时的完整目录树和带行号的代码链接，保持高信噪比。
 - **快变量**（随迭代持续变化）：阶段进度放 `docs/ROADMAP.md` 下半部分，具体功能契约放 `docs/specs/`；遇到重复踩坑再按目录就近补充子目录 `AGENTS.md`。
 
 ### 4. 三级分流 + 垂直切片 SDD
@@ -83,7 +84,8 @@
 ├── README.md                        # 当前模板介绍（新项目初始化时由 Agent 重写为项目说明）
 ├── .gitignore                       # 预置 .worktrees/、.env* 等忽略项
 ├── docs/
-│   ├── ROADMAP.md                   # 顶部含 Mission，下方为阶段规划与 Backlog
+│   ├── MISSION.md                   # 产品定位、取舍与 Out of Scope（中小项目可并入 ROADMAP.md）
+│   ├── ROADMAP.md                   # 阶段规划与 Backlog（中小项目可合并承载 Mission）
 │   ├── GIT.md                       # Git 红线、分支、提交、PR 与 worktree 规范
 │   ├── SPEC.md                      # 三级分流表、精简模板、SDD 三件套与 archive 约定
 │   ├── DESIGN.md                    # 前端视觉与 Design Token 模板（非前端项目可删）
@@ -112,18 +114,19 @@
 #### 通用初始化提示词（直接复制粘贴）
 
 ```text
-这是一个基于 ai-project-template 创建的新项目仓库，请先通读 AGENTS.md、ARCHITECTURE.md、docs/ROADMAP.md、docs/GIT.md、docs/DESIGN.md 和 .github/workflows/guardrails.yml，然后帮我完成项目初始化。
+这是一个基于 ai-project-template 创建的新项目仓库，请先通读 AGENTS.md、ARCHITECTURE.md、docs/MISSION.md、docs/ROADMAP.md、docs/GIT.md、docs/DESIGN.md 和 .github/workflows/guardrails.yml，然后帮我完成项目初始化。
 
 请按两阶段执行：
 1. 【先对齐再改文件】用简短清晰的问题一次性向我确认以下关键信息（若我已提前给出则跳过对应项）：
    - 项目名称、一句话定位、目标用户、核心原则取舍与明确不做（Out of Scope）
+   - 项目规模：是否独立保留 docs/MISSION.md（中大型项目），或合并进 docs/ROADMAP.md 顶部后删除 docs/MISSION.md（中小项目）
    - 技术栈、运行时、包管理器与测试/Lint/类型检查工具
    - 是否包含前端 UI（若纯后端/脚本/CLI，我将确认删除 docs/DESIGN.md）
    - 目标 GitHub 仓库 owner/repo（用于更新 docs/GIT.md 中的默认仓库归属限制，默认是 Sebastian6848）
 2. 【确认后批量落盘】
    - 替换 AGENTS.md 的项目概述与常用命令（优先写单文件/单测级命令），保持根 AGENTS.md 在 200 行以内
    - 填写 ARCHITECTURE.md 的鸟瞰图、技术栈、核心数据流、代码地图与架构不变量
-   - 填写 docs/ROADMAP.md 顶部的 Mission 与 Milestone 1 初始阶段规划
+   - 按我的规模选择维护 Mission 与 Roadmap：保留独立 docs/MISSION.md 时填写该文件并删去 docs/ROADMAP.md 中重复的 Mission 章节；若选择合并，则把 Mission 写入 docs/ROADMAP.md 顶部并删除 docs/MISSION.md（同步更新 AGENTS.md 引用）。同时填写 docs/ROADMAP.md 的 Milestone 1 初始阶段规划
    - 按目标仓库 owner 更新 docs/GIT.md（若未变更则保留）
    - 若为非前端项目，删除 docs/DESIGN.md 并同步移除 AGENTS.md 中的对应引用
    - 在 .github/workflows/guardrails.yml 的 verify 任务中配置实际 Lint / 类型检查 / 测试命令，并按技术栈精简 .gitignore
@@ -172,7 +175,7 @@
 - **新模块 / 跨模块大改**（完整 SDD）
 
 ```text
-本次涉及新模块/跨模块变更，请按 AGENTS.md 的完整 SDD 流程推进：先阅读 ARCHITECTURE.md 和 docs/ROADMAP.md，在 docs/specs/<编号>-<模块名>/ 下起草 requirements.md、plan.md（按垂直切片拆任务组）和 validation.md，关键需求与架构决策先与我确认后再开始实现。
+本次涉及新模块/跨模块变更，请按 AGENTS.md 的完整 SDD 流程推进：先阅读 ARCHITECTURE.md、docs/MISSION.md（若未合并）和 docs/ROADMAP.md，在 docs/specs/<编号>-<模块名>/ 下起草 requirements.md、plan.md（按垂直切片拆任务组）和 validation.md，关键需求与架构决策先与我确认后再开始实现。
 ```
 
 - **独立盲测验收**（新开会话或独立 Subagent）

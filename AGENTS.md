@@ -14,7 +14,8 @@
 
 - 项目启动与环境配置：[README.md](README.md)
 - 系统架构、技术栈与核心不变量（跨模块改动前必读）：[ARCHITECTURE.md](ARCHITECTURE.md)
-- 产品定位、原则取舍、Out of Scope 与阶段规划：[docs/ROADMAP.md](docs/ROADMAP.md)
+- 产品定位、原则取舍与 Out of Scope（中小项目可并入 `ROADMAP.md` 后删除）：[docs/MISSION.md](docs/MISSION.md)
+- 阶段规划与 Backlog（中小项目可合并承载 Mission 章节）：[docs/ROADMAP.md](docs/ROADMAP.md)
 - Git 红线、分支、提交、PR 与 worktree 规范：[docs/GIT.md](docs/GIT.md)
 - Spec 分级标准、单文件模板与 SDD 三件套模板：[docs/SPEC.md](docs/SPEC.md)
 - 前端视觉风格与 Design Tokens（纯后端/CLI 项目可删除）：[docs/DESIGN.md](docs/DESIGN.md)
@@ -47,7 +48,7 @@
 
 ### 4.2 SDD 标准流程（仅大改 / 新模块启用）
 
-1. **Understand**：阅读 [ARCHITECTURE.md](ARCHITECTURE.md)、[README.md](README.md)、[docs/ROADMAP.md](docs/ROADMAP.md) 及相关代码与已有 Spec，恢复上下文。
+1. **Understand**：阅读 [ARCHITECTURE.md](ARCHITECTURE.md)、[README.md](README.md)、[docs/MISSION.md](docs/MISSION.md)（若已并入 `ROADMAP.md` 则跳过）、[docs/ROADMAP.md](docs/ROADMAP.md) 及相关代码与已有 Spec，恢复上下文。
 2. **Clarify**：自行查证可从代码库获取的事实；涉及通用基础设施或复杂技术选型时，优先调研成熟开源库与现有依赖。仅关键需求与顶层架构向人类确认，实现细节自行决策。
 3. **Setup**：按 [docs/GIT.md](docs/GIT.md) 基于最新基准创建独立任务分支与开发环境（并行写入时使用隔离 worktree）。
 4. **Specify**：依据 [docs/ROADMAP.md](docs/ROADMAP.md) 在 `docs/specs/<编号>-<模块名>/` 下创建或更新 `requirements.md`、`plan.md`、`validation.md`（规范见 [docs/SPEC.md](docs/SPEC.md)），按垂直切片拆解任务组。
