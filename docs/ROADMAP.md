@@ -1,7 +1,8 @@
-# Mission & Roadmap
+# Roadmap
 
-> 本文档合并了产品章程（Mission，极少改动）与阶段路线图（Roadmap，持续更新）。
-> 若项目规模扩大、需要独立维护定位文档，可将第一部分拆出为 `docs/MISSION.md`。
+> 请根据项目规模自主选择 Mission 的存放方式（避免两处重复维护）：
+> - **中大型 / 长期演进项目**：在 [docs/MISSION.md](MISSION.md) 独立维护 Mission，删除下方「第一部分：Mission」章节。
+> - **中小项目**：保留下方「第一部分：Mission」章节，并删除 `docs/MISSION.md`（同步移除 `AGENTS.md` 与 `README.md` 中的引用）。
 
 ---
 
