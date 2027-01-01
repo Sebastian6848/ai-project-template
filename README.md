@@ -92,7 +92,12 @@
 │   ├── TECH_DEBT.md                 # 已知问题与技术债
 │   ├── specs/
 │   │   ├── .gitkeep                 # 保持空目录被 Git 追踪
-│   │   └── archive/                 # 已合并单文件 Spec 归档目录（含 .gitkeep）
+│   │   ├── archive/                 # 已合并单文件 Spec 归档目录（含 .gitkeep）
+│   │   ├── 01-feature-name.md       # 功能实现过程
+│   │   └── 02-feature-name/            
+|	│       ├── plan.md              # 包含一系列编号的任务组
+|	│       ├── requirements.md      # 说明项目范围、决策依据及背景信息
+|	│       └── validation.md        # 定义如何验证实现是否成功，以及是否满足合并条件
 │   └── decisions/
 │       └── 0000-template.md         # ADR 极简模板
 └── .github/
@@ -108,7 +113,7 @@
 ### 方式一：新建项目（推荐）
 
 1. **用模板创建仓库**：点击本页右上角 **Use this template → Create a new repository**，然后 `git clone` 到本地。
-2. **用 AI Agent 一键初始化**：打开新仓库，把下方「通用初始化提示词」直接复制发给你的 Agent（Codex / Claude Code / Cursor / Gemini CLI 等），回答它关于定位与技术栈的问题即可。
+2. **用 AI Agent 一键初始化**：打开新仓库，把下方「通用初始化提示词」直接复制发给你的 Agent（Codex / Claude Code / Cursor / Gemini CLI 等），只需对齐顶层设计与功能需求，技术选型与文档裁剪由 Agent 自行决策。
 3. **配置 GitHub 分支保护**：在新建仓库的 **Settings → Rules / Branches** 中保护 `main` 分支（禁止直推与强推、要求 `Guardrails` 检查全绿、要求人工审查、合并方式默认 Squash Merge）。
 
 #### 通用初始化提示词（直接复制粘贴）
@@ -116,22 +121,21 @@
 ```text
 这是一个基于 ai-project-template 创建的新项目仓库，请先通读 AGENTS.md、ARCHITECTURE.md、docs/MISSION.md、docs/ROADMAP.md、docs/GIT.md、docs/DESIGN.md 和 .github/workflows/guardrails.yml，然后帮我完成项目初始化。
 
-请按两阶段执行：
-1. 【先对齐再改文件】用简短清晰的问题一次性向我确认以下关键信息（若我已提前给出则跳过对应项）：
-   - 项目名称、一句话定位、目标用户、核心原则取舍与明确不做（Out of Scope）
-   - 项目规模：是否独立保留 docs/MISSION.md（中大型项目），或合并进 docs/ROADMAP.md 顶部后删除 docs/MISSION.md（中小项目）
-   - 技术栈、运行时、包管理器与测试/Lint/类型检查工具
-   - 是否包含前端 UI（若纯后端/脚本/CLI，我将确认删除 docs/DESIGN.md）
-   - 目标 GitHub 仓库 owner/repo（用于更新 docs/GIT.md 中的默认仓库归属限制，默认是 Sebastian6848）
-2. 【确认后批量落盘】
-   - 替换 AGENTS.md 的项目概述与常用命令（优先写单文件/单测级命令），保持根 AGENTS.md 在 200 行以内
-   - 填写 ARCHITECTURE.md 的鸟瞰图、技术栈、核心数据流、代码地图与架构不变量
-   - 按我的规模选择维护 Mission 与 Roadmap：保留独立 docs/MISSION.md 时填写该文件并删去 docs/ROADMAP.md 中重复的 Mission 章节；若选择合并，则把 Mission 写入 docs/ROADMAP.md 顶部并删除 docs/MISSION.md（同步更新 AGENTS.md 引用）。同时填写 docs/ROADMAP.md 的 Milestone 1 初始阶段规划
-   - 按目标仓库 owner 更新 docs/GIT.md（若未变更则保留）
-   - 若为非前端项目，删除 docs/DESIGN.md 并同步移除 AGENTS.md 中的对应引用
-   - 在 .github/workflows/guardrails.yml 的 verify 任务中配置实际 Lint / 类型检查 / 测试命令，并按技术栈精简 .gitignore
+请严格按职责分工执行（我只负责顶层设计与功能需求，技术与文档组织细节由你自行决策）：
+1. 【仅向我确认顶层设计与功能需求】（若我已提前给出则跳过对应项）：
+   - 项目名称、一句话定位、目标用户与核心使用场景
+   - 核心原则取舍（Trade-offs）与明确不做（Out of Scope）
+   - 核心功能需求与首期 MVP 闭环期望（以及任何硬性外部约束，如部署环境、合规要求、既有系统对接）
+   - 目标 GitHub 仓库 owner/repo（仅在我需要修改 docs/GIT.md 默认归属 Sebastian6848 时说明）
+2. 【由你自行决策并直接落盘】：
+   - 技术栈与工具链：基于上述需求自主选定成熟稳定的运行时、框架、包管理器、测试/Lint/类型检查工具（优先主流方案、克制依赖），写入 AGENTS.md（优先单文件/单测级命令，严控 200 行以内）与 ARCHITECTURE.md（鸟瞰图、技术栈、核心数据流、代码地图与架构不变量）
+   - 文档裁剪：根据项目规模与演进预期自行决定是否独立保留 docs/MISSION.md（中大型/长期演进项目独立保留并删去 docs/ROADMAP.md 中重复的 Mission 章节；中小项目并入 docs/ROADMAP.md 顶部后删除 docs/MISSION.md 并同步清理引用）；根据需求是否包含前端 UI 自行决定保留或删除 docs/DESIGN.md（同步更新引用）
+   - 填写 Mission 与 docs/ROADMAP.md 的 Milestone 1 初始阶段规划；若目标仓库 owner 变更，同步更新 docs/GIT.md
+   - 在 .github/workflows/guardrails.yml 的 verify 任务中启用真实校验命令，并按所选技术栈精简 .gitignore
    - 将根目录 README.md 重写为本项目面向人类的正式说明（项目简介、核心特性、环境要求、快速启动与文档导航），移除原模板介绍内容
-   - 完成后检查所有 Markdown 相对链接与 YAML 语法，汇报改动摘要，并提醒我需要在 GitHub Settings 中手动开启的分支保护项
+3. 【校验与汇报】：
+   - 检查所有 Markdown 相对链接与 YAML 语法
+   - 简要汇报你的技术选型、文档裁剪理由及改动摘要（若有重要权衡请标注供我复核），并提醒我需要在 GitHub Settings 中手动开启的分支保护项
 ```
 
 ### 方式二：存量老项目渐进接入
@@ -153,46 +157,3 @@
 4. 不要提前为未改动的老模块批量补写 docs/specs/；若发现明显坑点可记录到 docs/TECH_DEBT.md
 5. 完成后列出你基于代码推断出的事实与需要我人工确认的事项
 ```
-
----
-
-## 日常开发常用提示词速查
-
-初始化完成后，日常让 Agent 干活时可以直接套用下面这些短提示词：
-
-- **修 Bug / 小微调**（跳过 SDD，测试先行）
-
-```text
-请先定位问题原因，按 AGENTS.md 的「修 Bug / 小微调」流程处理：先写能稳定复现问题的测试（确认先红），做最小必要修复并确保相关检查通过，不削弱现有断言。
-```
-
-- **中小改动**（单模块、单会话闭环）
-
-```text
-本次属于局部中小改动，请按 AGENTS.md 与 docs/SPEC.md 先在 docs/specs/ 下用 30 行内精简模板建立单文件 Spec，跟我确认边界后再实现、自测并按 docs/GIT.md 提交 PR。
-```
-
-- **新模块 / 跨模块大改**（完整 SDD）
-
-```text
-本次涉及新模块/跨模块变更，请按 AGENTS.md 的完整 SDD 流程推进：先阅读 ARCHITECTURE.md、docs/MISSION.md（若未合并）和 docs/ROADMAP.md，在 docs/specs/<编号>-<模块名>/ 下起草 requirements.md、plan.md（按垂直切片拆任务组）和 validation.md，关键需求与架构决策先与我确认后再开始实现。
-```
-
-- **独立盲测验收**（新开会话或独立 Subagent）
-
-```text
-请作为独立验收者，仅依据 docs/specs/<编号>-<模块名>/validation.md 与当前分支相对 origin/main 的 git diff 逐项执行验证，严禁修改业务代码，输出每项检查的命令、结果、未通过原因与是否满足合并条件。
-```
-
-- **踩坑后沉淀规则**（当 AI 第二次犯同一个错时）
-
-```text
-你刚才在 <模块/场景> 又犯了同样的问题：<简要描述错误>。请按最小增量原则，把可执行、可检查的防错规则补充到最贴近该目录的 AGENTS.md 中（或优先提议用 Linter/CI 强制校验）。
-```
-
----
-
-## 二次定制本模板的小贴士
-
-- 若你把本仓库复制到自己账号下作为个人/团队模板，记得在 **Settings → General** 勾选 **Template repository**，并将 [docs/GIT.md](docs/GIT.md) 中的默认仓库归属 `Sebastian6848` 替换为你的账号或组织名。
-- 把 `AGENTS.md` 当代码维护：删掉“写干净代码”之类的空话，**当 AI 第二次犯同一个错时再补规则**；能用 ESLint / Ruff / 编译器 / CI 强制执行的约束，不要靠自然语言堆砌。
