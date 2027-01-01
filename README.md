@@ -114,7 +114,7 @@
 
 1. **用模板创建仓库**：点击本页右上角 **Use this template → Create a new repository**，然后 `git clone` 到本地。
 2. **用 AI Agent 一键初始化**：打开新仓库，把下方「通用初始化提示词」直接复制发给你的 Agent（Codex / Claude Code / Cursor / Gemini CLI 等），只需对齐顶层设计与功能需求，技术选型与文档裁剪由 Agent 自行决策。
-3. **配置 GitHub 分支保护**：在新建仓库的 **Settings → Rules / Branches** 中保护 `main` 分支（禁止直推与强推、要求 `Guardrails` 检查全绿、要求人工审查、合并方式默认 Squash Merge）。
+3. **配置 GitHub 分支保护**：按下方 [如何保护 `main` 分支](#protect-main) 逐项勾选即可（禁止直推与强推、要求 `Guardrails` 检查全绿、默认 Squash Merge）。
 
 #### 通用初始化提示词（直接复制粘贴）
 
@@ -157,3 +157,37 @@
 4. 不要提前为未改动的老模块批量补写 docs/specs/；若发现明显坑点可记录到 docs/TECH_DEBT.md
 5. 完成后列出你基于代码推断出的事实与需要我人工确认的事项
 ```
+
+---
+
+<a id="protect-main"></a>
+### 附：如何保护 `main` 分支（GitHub Rulesets 逐项步骤）
+
+> **前置提醒**：
+> - 请先让仓库的 **Actions** 至少成功跑完一次 `Guardrails` 工作流，否则下面搜索必需检查项时会找不到名字。
+> - GitHub Free 账号下，**公开仓库**可免费启用分支保护；**私有仓库**需要 GitHub Pro / Team / Enterprise 才强制生效。
+
+1. **打开规则页面**：进入你的 GitHub 仓库 → **Settings** → 左侧菜单 **Rules** → **Rulesets** → 点击右上角 **New ruleset** → 选择 **New branch ruleset**。
+2. **填写基本信息**：
+   - **Ruleset Name**：填 `protect-main`
+   - **Enforcement status**：选 **Active**（务必选 Active，选 Disabled 不会生效）
+   - **Bypass list**：**留空**（确保所有直推/强推都被拦截，包括使用你账号 token 的 Agent）
+3. **指定目标分支**：在 **Target branches** 栏点击 **Add target** → 选择 **Include default branch**（默认即 `main`；也可以选 **Include by pattern** 填入 `main`）。
+4. **勾选分支保护规则（Branch rules）**：
+   - [x] **Restrict deletions**：禁止删除 `main` 分支。
+   - [x] **Block force pushes**：禁止 `git push --force`。
+   - [x] **Require a pull request before merging**：强制所有改动通过 PR 合入：
+     - **Required approvals**：**单人仓库填 `0`**（GitHub 不允许自己审批自己的 PR，填 `1` 会导致你自己也无法合并！）；**2 人及以上团队填 `1`**。
+     - **Allowed merge methods**（若该项可见）：仅勾选 **Squash**。
+   - [x] **Require status checks to pass**：点击 **Add checks**，搜索并勾选以下两项：
+     - `Repo Guardrails & Secret Scan`
+     - `Lint, Typecheck & Test (Placeholder)`（如果初始化时 Agent 修改了 `.github/workflows/guardrails.yml` 中的 `verify` 任务名，请搜新名称）
+     - *可选*：`Require branches to be up to date before merging`（多人协作建议勾选，单人嫌麻烦可不勾）。
+5. **点击页面底部 Create** 保存规则。
+6. **顺手设置 Squash Merge 与自动删分支**（推荐）：回到 **Settings → General**，下拉到 **Pull Requests** 区块：
+   - 只勾选 **Allow squash merging**（取消勾选 `Allow merge commits` 与 `Allow rebase merging`）
+   - 勾选 **Automatically delete head branches**（PR 合并后自动清理远程任务分支）
+
+> **老版本界面说明**：如果你更习惯旧版入口，也可以在 **Settings → Branches → Add branch protection rule** 中配置，Branch name pattern 填 `main`，勾选的选项含义完全一致。
+
+> **关于模板仓库本身**：如果你是基于本仓库二次维护自己的模板仓库，还需在 **Settings → General** 最上方勾选 **Template repository**（子项目仓库不要勾选）。
